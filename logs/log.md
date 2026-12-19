@@ -23,6 +23,7 @@ One entry per run. **One change per run**, always compared with the previous kep
 | Python / ONNX Runtime / NumPy | 3.13.5 / 1.32.0 / 2.5.5 (in `~/doll-voice/.venv`, recorded 2026-12-19) |
 | Voicebank | Canary DS v111 (tigermeat), shared `millefeuille_v001` models, potluck vocoder. **For testing only** (CC BY-NC-ND licence) |
 | Swap | **On by default, mechanism `zram+file`** (Raspberry Pi's `rpi-swap`, config `/etc/rpi/swap.conf`): `/dev/zram0`, 415 MB, priority 100, 21.9 MB used at idle, **plus `/var/swap` on the SD card as zram writeback** (loop device, written to by `rpi-zram-writeback.timer`). Checked 2026-12-19, before Test 1. **Since Run 1: swap off permanently** (`Mechanism=none`; no zram, no `/var/swap`). Rule: no swap, ever. |
+| Display / GPU | **Since Run 2:** `vc4-kms-v3d` off (no HDMI video/audio), `gpu_mem=16`, camera/display auto-detect off. CMA 64 MB. Linux total 462 MB. |
 | Test setup | All tests on the Pi itself (Docker fake-Pi bench dropped 19 Dec) |
 
 Update this table whenever any of these change, and note the run number where it changed.
@@ -52,12 +53,53 @@ Update this table whenever any of these change, and note the run number where it
 
 ---
 
+## Run 2: display memory reservation off (2026-12-19)
+
+- **Hypothesis:** No clue how much change to expect
+- **Change:** bundle of 4 `config.txt` settings, applied together as one logical change ("display stack off"): comment out `dtoverlay=vc4-kms-v3d`, set `gpu_mem=16`, `camera_auto_detect=0`, `display_auto_detect=0`. Lives in `pi-setup.sh`, "Run 2" section. Because it's a bundle, the result can't be attributed to a single setting. Side effect: no HDMI video or HDMI audio (fine: headless; `dtparam=audio=on` stays, and her audio will be I2S).
+- **Before** 
+    - vcgencmd get_mem gpu
+        - gpu=64M
+    - grep -i cma /proc/meminfo
+        - CmaTotal: 262144 kB
+        - CmaFree: 159396 kB
+    - grep -vE '^\s*(#|$)' /boot/firmware/config.txt
+        - dtparam=audio=on\
+camera_auto_detect=1\
+display_auto_detect=1\
+auto_initramfs=1\
+dtoverlay=vc4-kms-v3d\
+max_framebuffers=2\
+disable_fw_kms_setup=1\
+arm_64bit=1\
+disable_overscan=1\
+arm_boost=1\
+[cm4]\
+otg_mode=1\
+[cm5]\
+dtoverlay=dwc2,dr_mode=host\
+[pi5]\
+dtoverlay=nospi10\
+[all]
+- **Result:** **333 MB available.** `free -m`: total 462, used 129, free 260, buff/cache 126. `swapon --show` empty, Swap 0/0/0. After: `get_mem gpu` = 16M, CmaTotal 65536 kB (64 MB), CmaFree 61096 kB. SSH and Wi-Fi fine after reboot.
+- **Δ vs previous kept run (Run 1, 282 MB):** **+51 MB available**, +47 MB total (415 → 462).
+- **Decision:** keep. Biggest single gain on the OS trim list, and a headless Pi needs no display stack.
+- **Surprises / notes:**
+    - **First attempt changed nothing** (281 MB, `gpu=64M`): the `scp` of the new script had failed with "Permission denied" on the Pi, and after it was copied the script hadn't been run yet. `diff config.txt.orig config.txt` printing nothing showed it. Lesson: always check the `diff` before rebooting. That 281 MB is a repeat of Run 1's state, so reboot-to-reboot noise is about 1 MB.
+    - **Despite the bundle, the numbers mostly attribute the gain:** total rose 47 MB ≈ 64 − 16 = 48 MB, so almost all of it came from `gpu_mem`. Disabling `vc4-kms-v3d` shrank CMA from 256 MB to 64 MB (probably the kernel default without the KMS driver), but the CMA area was already inside the 415 MB and free CMA pages already counted as available, so it added at most ~4 MB on top, near noise level.
+    - `gpu_mem=16` was appended at the end of `config.txt`, under `[all]`, so it applies to this board. (Under a `[pi5]` header it would have been silently ignored.)
+    - **Still reserved before Linux: 512 − 462 = 50 MB**, of which 16 MB GPU. The other ~34 MB (firmware/kernel reservations) isn't reachable through `gpu_mem`.
+- **Next:** Test 1 (load the models) with the new 333 MB budget, or Run 3 (udisks2).
+
+---
+
 <!-- Template, copy for each run:
 
 ## Run NN: <short name> (YYYY-MM-DD)
 
 - **Hypothesis:** what I expect and why
 - **Change:** exactly one change (and where it lives in logs/pi-setup.sh)
+- **Before** state of pi before changes are made
 - **Result:** available MB / peak RSS MB / time (median of 3) / audio file
 - **Δ vs previous kept run:**
 - **Decision:** keep / revert, and why

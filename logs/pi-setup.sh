@@ -60,13 +60,15 @@ swapoff -a
 #                       ls -l /var/swap (should say "No such file")
 
 # ===================================================================
-# Run 2 (planned, NOT YET MEASURED): trim GPU/display reservation
-# Uncomment after checking the current values, then reboot and measure.
+# Run 2: trim GPU/display reservation, KEPT (2026-12-19)
+# 282 -> 333 MB available (+51). Linux total 415 -> 462 MB.
+# gpu_mem 64M -> 16M did almost all of it; KMS off shrank CMA 256 -> 64 MB
+# but that barely changed "available". No HDMI video/audio afterwards.
 # ===================================================================
-# comment_out "dtoverlay=vc4-kms-v3d"
-# set_config gpu_mem 16
-# set_config camera_auto_detect 0
-# set_config display_auto_detect 0
+comment_out "dtoverlay=vc4-kms-v3d"
+set_config gpu_mem 16
+set_config camera_auto_detect 0
+set_config display_auto_detect 0
 
 # ===================================================================
 # Run 3 (planned): remove udisks2 (desktop auto-mounting, not needed headless)
