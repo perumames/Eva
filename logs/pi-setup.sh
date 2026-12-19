@@ -71,9 +71,27 @@ set_config camera_auto_detect 0
 set_config display_auto_detect 0
 
 # ===================================================================
-# Run 3 (planned): remove udisks2 (desktop auto-mounting, not needed headless)
+# Run 3: remove udisks2, KEPT (2026-12-19)
+# 333 -> 331 MB available (noise). udisksd is D-Bus-activated and was
+# already not running at boot, so no idle gain. Kept to remove the risk
+# of it waking mid-render (~13 MB RSS at Run 0). Not needed headless.
+# Guard: a plain `apt-get purge -y` would silently also remove anything
+# that depends on udisks2. So simulate first, and abort if the purge
+# would take anything other than udisks2 with it.
+# No autoremove of its leftover libraries: that frees disk, not RAM,
+# and would make this more than one change.
+# Undo: sudo apt-get install udisks2, reboot.
 # ===================================================================
-# apt-get purge -y udisks2
+if dpkg -s udisks2 &>/dev/null; then
+  removals=$(apt-get -s purge udisks2 | awk '/^Purg /{print $2}' | tr '\n' ' ')
+  if [[ "${removals% }" != "udisks2" ]]; then
+    echo "ABORT Run 3: purging udisks2 would also remove: ${removals}"
+    exit 1
+  fi
+  DEBIAN_FRONTEND=noninteractive apt-get purge -y udisks2
+else
+  echo "Run 3: udisks2 already removed"
+fi
 
 # ===================================================================
 # Run 4 (planned): remove polkit (test that sudo/networking still work after!)

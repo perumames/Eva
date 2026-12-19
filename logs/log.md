@@ -24,6 +24,7 @@ One entry per run. **One change per run**, always compared with the previous kep
 | Voicebank | Canary DS v111 (tigermeat), shared `millefeuille_v001` models, potluck vocoder. **For testing only** (CC BY-NC-ND licence) |
 | Swap | **On by default, mechanism `zram+file`** (Raspberry Pi's `rpi-swap`, config `/etc/rpi/swap.conf`): `/dev/zram0`, 415 MB, priority 100, 21.9 MB used at idle, **plus `/var/swap` on the SD card as zram writeback** (loop device, written to by `rpi-zram-writeback.timer`). Checked 2026-12-19, before Test 1. **Since Run 1: swap off permanently** (`Mechanism=none`; no zram, no `/var/swap`). Rule: no swap, ever. |
 | Display / GPU | **Since Run 2:** `vc4-kms-v3d` off (no HDMI video/audio), `gpu_mem=16`, camera/display auto-detect off. CMA 64 MB. Linux total 462 MB. |
+| Removed packages | `udisks2` (Run 3) |
 | Test setup | All tests on the Pi itself (Docker fake-Pi bench dropped 19 Dec) |
 
 Update this table whenever any of these change, and note the run number where it changed.
@@ -90,6 +91,25 @@ dtoverlay=nospi10\
     - `gpu_mem=16` was appended at the end of `config.txt`, under `[all]`, so it applies to this board. (Under a `[pi5]` header it would have been silently ignored.)
     - **Still reserved before Linux: 512 − 462 = 50 MB**, of which 16 MB GPU. The other ~34 MB (firmware/kernel reservations) isn't reachable through `gpu_mem`.
 - **Next:** Test 1 (load the models) with the new 333 MB budget, or Run 3 (udisks2).
+
+---
+
+## Run 3: remove udisks2 (2026-12-19)
+
+- **Hypothesis:** *(written by Claude, after the "before" check had already shown udisksd wasn't running, so not a blind prediction.)* Gain of roughly 0 to 8 MB. udisksd used 12.8 MB RSS at Run 0, but part of that is shared libraries that stay in RAM for other processes, so only its private memory (~5–8 MB) could come back. And udisks2 is D-Bus-activated (started on demand), so if it isn't running at boot, removing it gives back nothing at idle.
+- **Change:** `apt-get purge udisks2` (the desktop disk auto-mount daemon; nothing to auto-mount on a headless Pi). Lives in `pi-setup.sh`, "Run 3" section. The script simulates the purge first and aborts if anything besides udisks2 would be removed. Leftover libraries not autoremoved (disk, not RAM).
+- **Before** (Run 2 state, fresh reboot + 1 min):
+    - `free -m`: total 462, used 129, free 259, buff/cache 126, **available 333** (matches Run 2 exactly). Swap 0/0/0, `swapon --show` empty.
+    - `ps -o rss,comm -C udisksd`: **no process** (header only)
+    - `systemctl is-active udisks2`: **inactive**
+    - `apt-get -s purge udisks2 | grep ^Purg`: `Purg udisks2 [2.10.1-12.1+deb13u2]` (only udisks2, guard passed)
+- **Result:** **331 MB available.** `free -m`: total 462, used 130, free 258, buff/cache 126. `swapon --show` empty. After: udisks2 `inactive`, no udisksd process, `sudo -v` ok, `nmcli` connected, SSH fine. Purge freed 3 MB of disk. apt lists 20 now-unused libraries (libblockdev*, libudisks2-0, libnss3, exfatprogs, …), left in place.
+- **Δ vs previous kept run (Run 2, 333 MB):** **−2 MB**, within reboot noise (~1–2 MB). Effectively zero.
+- **Decision:** **keep.** No measurable RAM gain at idle, but nothing lost either (SSH, Wi-Fi, sudo all fine). The reason to keep it is risk, not RAM: udisksd is started on demand, and once something wakes it (plugging in a USB stick, for example) it stays in memory. At Run 0 it was ~13 MB. During a render that only just fits, that could cause an OOM kill. A headless Pi has no use for disk auto-mounting.
+- **Surprises / notes:**
+    - **udisksd wasn't running before the change.** Run 0's process list showed it at 12.8 MB, but at a normal boot in the Run 2 state it was asleep. udisks2 is **D-Bus-activated**: systemd starts it only when a program asks for it over D-Bus. At Run 0 something on the first boot (probably the partition resize or first-boot setup) had woken it. Lesson: a process list taken just after first boot overstates what daemons cost at idle. **Before purging a daemon, check whether it's even running after a fresh boot** (`systemctl is-active <name>`, `ps -C <process>`).
+    - Same check needed for Run 4: **polkitd is also D-Bus-activated** and may not be running either. If it isn't, Run 4 will also show ~0 MB.
+    - The script's guard worked: the dry run showed only `udisks2` would be purged. apt listed 20 now-unused libraries (libblockdev*, libudisks2-0, libnss3, exfatprogs, …); not autoremoved (disk, not RAM; one change per run).
 
 ---
 
