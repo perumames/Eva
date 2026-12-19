@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# pi-setup.sh: the single source of truth for how Eva's OS is configured.
+#
+# Rule: every OS change lives here. If it's not in this script, it doesn't count.
+# Each section is tagged with the run number that measured it.
+# Sections stay commented out until they've been tested and kept.
+#
+# Usage (on the Pi):  sudo bash pi-setup.sh
+# Safe to run more than once.
+
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+  echo "Run with sudo: sudo bash pi-setup.sh"; exit 1
+fi
+
+CONFIG=/boot/firmware/config.txt
+
+# --- Always: keep a backup of the original config.txt (only made once) ---
+if [[ ! -f "${CONFIG}.orig" ]]; then
+  cp "$CONFIG" "${CONFIG}.orig"
+  echo "Backed up $CONFIG -> ${CONFIG}.orig"
+fi
+
+# Helper: set or replace a key=value line in config.txt
+set_config() {
+  local key="$1" value="$2"
+  if grep -qE "^#?\s*${key}=" "$CONFIG"; then
+    sed -i -E "s|^#?\s*${key}=.*|${key}=${value}|" "$CONFIG"
+  else
+    echo "${key}=${value}" >> "$CONFIG"
+  fi
+}
+
+# Helper: comment out a line that starts with a given text
+comment_out() {
+  local pattern="$1"
+  sed -i -E "s|^(${pattern})|#\1|" "$CONFIG"
+}
+
+# ===================================================================
+# Run 0: baseline. No changes.
+# ===================================================================
+
+# ===================================================================
+# Run 1: swap off, ACTIVE (user decision 2026-12-19: no swap, ever, for all
+# tests, runs and the final doll). Not an experiment, a ground rule.
+# Default on trixie: rpi-swap, Mechanism zram+file (zram0 + /var/swap
+# on the SD card as writeback). With no swap, over-budget = OOM kill
+# (exit 137), never silent slowdown.
+# Uses a drop-in (as swap.conf itself recommends), so swap.conf stays
+# untouched. Undo = delete the drop-in and reboot.
+# Verified 2026-12-19 in swap.conf(5): "none" is valid (Example 2 is
+# exactly this). It also deletes /var/swap. Takes effect after reboot.
+# ===================================================================
+mkdir -p /etc/rpi/swap.conf.d
+printf '[Main]\nMechanism=none\n' > /etc/rpi/swap.conf.d/90-eva-noswap.conf
+swapoff -a
+# After reboot, check:  swapon --show   (should print nothing)
+#                       ls -l /var/swap (should say "No such file")
+
+# ===================================================================
+# Run 2 (planned, NOT YET MEASURED): trim GPU/display reservation
+# Uncomment after checking the current values, then reboot and measure.
+# ===================================================================
+# comment_out "dtoverlay=vc4-kms-v3d"
+# set_config gpu_mem 16
+# set_config camera_auto_detect 0
+# set_config display_auto_detect 0
+
+# ===================================================================
+# Run 3 (planned): remove udisks2 (desktop auto-mounting, not needed headless)
+# ===================================================================
+# apt-get purge -y udisks2
+
+# ===================================================================
+# Run 4 (planned): remove polkit (test that sudo/networking still work after!)
+# ===================================================================
+# apt-get purge -y polkitd
+
+# ===================================================================
+# Run 5 (planned): journald in RAM only, small cap
+# ===================================================================
+# mkdir -p /etc/systemd/journald.conf.d
+# printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=8M\n' > /etc/systemd/journald.conf.d/eva.conf
+
+echo "Done. Reboot, wait 1 minute, then: free -m"

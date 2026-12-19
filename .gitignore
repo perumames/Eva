@@ -1,0 +1,26 @@
+# Large model files: keep them out of git
+*.onnx
+*.ort
+*.pt
+*.ckpt
+work/voicebank/
+# Python leftovers
+__pycache__/
+*.pyc
+# Personal Info
+CLAUDE.md
+HOW-IT-WORKS.md
+# Virtual environments (PC-only, large)
+.venv/
+venv/
+# Editor / tool folders (contain local paths with the Windows username)
+.idea/
+.vscode/
+.github/modernize/
+.claude/
+# Office lock files (contain the user's full name)
+~$*
+# Test renders: Canary's licence (CC BY-NC-ND) forbids publishing
+# derivatives; int8 renders count. Keep clips private until a voicebank
+# whose licence allows public demos is in use.
+logs/audio/*.wav
