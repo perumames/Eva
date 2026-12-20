@@ -21,7 +21,7 @@ One entry per run. **One change per run**, always compared with the previous kep
 | Hostname / user | `Eva` / `eva` |
 | Power | PC USB port (switch to a proper 5 V / 2.5 A supply before render benchmarks) |
 | Python / ONNX Runtime / NumPy | 3.13.5 / 1.32.0 / 2.5.5 (in `~/doll-voice/.venv`, recorded 2026-12-19) |
-| Voicebank | Canary DS v111 (tigermeat), shared `millefeuille_v001` models, potluck vocoder. **For testing only** (CC BY-NC-ND licence) |
+| Voicebank | **Since 2026-12-20:** CHiAKi v1.8.1 (8 models, 488 MiB fp32; vocoder `chiaki_vocoder_2026.12.1`, Apache 2.0). Audio credit: "Vocal: CHiAKi (DiffSinger)". **Until 2026-12-20:** Canary DS v111 (tigermeat), shared `millefeuille_v001` models, potluck vocoder (CC BY-NC-ND licence); no test ran with it. |
 | Swap | **On by default, mechanism `zram+file`** (Raspberry Pi's `rpi-swap`, config `/etc/rpi/swap.conf`): `/dev/zram0`, 415 MB, priority 100, 21.9 MB used at idle, **plus `/var/swap` on the SD card as zram writeback** (loop device, written to by `rpi-zram-writeback.timer`). Checked 2026-12-19, before Test 1. **Since Run 1: swap off permanently** (`Mechanism=none`; no zram, no `/var/swap`). Rule: no swap, ever. |
 | Display / GPU | **Since Run 2:** `vc4-kms-v3d` off (no HDMI video/audio), `gpu_mem=16`, camera/display auto-detect off. CMA 64 MB. Linux total 462 MB. |
 | Removed packages | `udisks2` (Run 3) |

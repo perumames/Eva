@@ -20,7 +20,3 @@ venv/
 .claude/
 # Office lock files (contain the user's full name)
 ~$*
-# Test renders: Canary's licence (CC BY-NC-ND) forbids publishing
-# derivatives; int8 renders count. Keep clips private until a voicebank
-# whose licence allows public demos is in use.
-logs/audio/*.wav

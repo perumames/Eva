@@ -13,13 +13,15 @@ doll-voice\
 │   ├── log.md           ← experiment log (one entry per run)
 │   ├── results.xlsx     ← numbers only, one row per run
 │   ├── pi-setup.sh      ← every OS change on the Pi (run with sudo)
-│   └── audio\           ← test-phrase renders, runNN_label.wav (not in this repo, see below)
+│   └── audio\           ← test-phrase renders, runNN_label.wav
 └── work\                ← what gets copied to the Pi (~/doll-voice)
     ├── load_models.py   ← Test 1: RAM cost of loading each model
     └── voicebank\       ← DiffSinger voicebank(s) (not in this repo, see below)
 ```
 
-**Voicebank and audio are not included.** Benchmarks use [Canary DS](https://tigermeat.xyz/#canary-ds) by tigermeat (voice: Mina Moonrise), licensed CC BY-NC-ND 4.0 + Commons Clause. That licence doesn't allow redistributing modified models, so neither the voicebank nor test renders made with it are published here. Download it from the author and extract it into `work\voicebank\`.
+**The voicebank is not included.** Benchmarks use [CHiAKi v1.8.1](https://huggingface.co/chiakic/chiaki-diffsinger) ([chiaki.ch](https://chiaki.ch)). Its terms don't allow distributing the voicebank on its own, so download `Chiaki.zip` from the author and extract it into `work\voicebank\` (it becomes `work\voicebank\Chiaki\`). Its vocoder is Apache 2.0.
+
+**Test renders** in `logs\audio\` are made with it. Vocal: CHiAKi (DiffSinger).
 
 **License:** the code and docs in this repo are MIT ([LICENSE](LICENSE)). That doesn't cover any voicebank: those keep their own authors' licences.
 
@@ -66,7 +68,7 @@ scp work\load_models.py eva@Eva.local:~/doll-voice/
 scp -r work\voicebank eva@Eva.local:~/doll-voice/
 ```
 
-- The voicebank is ~711 MB, so copy it once. Check there's room first with `df -h ~` on the Pi.
+- The voicebank is ~515 MB, so copy it once. Check there's room first with `df -h ~` on the Pi.
 - After editing a script on the PC, re-copy just that script.
 
 ---
@@ -93,7 +95,7 @@ Power: the Pi is still powered from a PC USB port. Heavy loads can cause undervo
 Finds every `.onnx` file under `voicebank/` (including subfolders) and measures:
 
 - **Each model alone**: RAM cost of loading it, file size, load time, and its input and output names and shapes (you'll need these later to chain the models into a full render).
-- **All models together**: total RAM with everything loaded. Pessimistic: the current bank has 3 vocoders, and a real render loads one stage at a time.
+- **All models together**: total RAM with everything loaded. Pessimistic: CHiAKi has 8 models (~512 MB of files), and a real render loads one stage at a time.
 
 Check another folder instead with: `python load_models.py ~/doll-voice/some_folder`
 
@@ -109,7 +111,7 @@ Check another folder instead with: `python load_models.py ~/doll-voice/some_fold
 | Run becomes extremely slow, Pi unresponsive | Probably swapping. Ctrl+C, log it as "over the limit (swapping)". |
 | Load / render times | Real Pi numbers. Use the median of 3 runs. |
 
-Rule of thumb: if *loading* a single model is near the available memory, fp32 won't work for rendering, and quantization (int8 on everything except the vocoder) is the next step.
+Rule of thumb: if *loading* a single model is near the available memory, fp32 leaves no room for rendering.
 
 ---
 
@@ -133,5 +135,5 @@ Every run gets an entry in `logs\log.md` (template at the bottom of that file) a
 ## The plan (in order)
 
 1. **Measure fp32**: load-only test (this), then vocoder alone, then full pipeline.
-2. **Optimize**: chunked vocoder rendering, int8 on non-vocoder models (MatMul first), listen and compare.
+2. **Optimize**: chunked vocoder rendering, int8 quantization, listen and compare.
 3. **OS trims** (alongside): GPU memory reservation, then daemons. Each one goes into `logs\pi-setup.sh` and gets measured with `free -m`. No swap or zram, ever: swap stays off.
