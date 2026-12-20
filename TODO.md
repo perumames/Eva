@@ -30,7 +30,7 @@ Sections are in priority order.
 - Design the columns of the **Chiaki** and **Renderer** sheets (currently A, B, C).
 - Review the measuring method (`free -m`, `time -v`, median of 3).
 - Review the audio clip convention (`changeNN_label.wav`, the test phrase).
-- ~~Rename Runs to Changes; split `results.xlsx` by area; re-measured before/after; rewrite the `log.md` template; update `log.md`, CLAUDE.md, `pi-setup.sh`.~~ Done 20 Dec.
+- ~~Rename Runs to Changes; split `results.xlsx` by area; re-measured before/after; rewrite the `log.md` template; `change_no` + area number on every sheet; `[Claude-led]` tag; update `log.md`, CLAUDE.md, `pi-setup.sh`.~~ Done 20 Dec.
 - README: Claude only renamed existing wording. Add any new logging sections yourself.
 
 ---
