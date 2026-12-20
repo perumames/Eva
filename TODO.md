@@ -9,59 +9,58 @@ Sections are in priority order.
 **Where it stands:** `README.md` currently covers: a short intro and disclaimer, the folder tree, the voicebank and licence notes, one-time Pi setup, copying files to the Pi, running a test, Test 1, reading the results, troubleshooting, logging, and the plan.
 
 **To do:**
-- Rewrite it in your own style.
+- ~~Rewrite it in your own style.~~ Done 20 Dec.
 
 ---
 
 ## 2. Review and rewrite measuring and logging
 
-**Where it stands:** the method is written down in `logs/log.md` (top of the file) and in CLAUDE.md, and was used for Runs 0–3.
-- System memory: reboot, wait 1 min, `free -m`, "available" column.
-- Render memory: `/usr/bin/time -v`, "Maximum resident set size".
-- Speed: median of 3 runs.
-- One change per run, compared with the previous kept state: hypothesis, change, before, result, Δ, decision, notes.
-- Records: `log.md` (narrative), `results.xlsx` (numbers), `logs/audio/runNN_label.wav` (same test phrase after every model change), one git commit per run (`Run NN: <change>`).
-- Before each test: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
-- A written prediction before each run.
+**Where it stands:** restructured 20 Dec. The method is at the top of `logs/log.md` and in CLAUDE.md.
+- Every experiment is a **Change**: one thing changed, with a shared number across all areas (Change 0, 1, 2…, gives the order) and an area number (`OS-N`, `CH-N`, `R-N`). Runs 0–3 became Changes 0–3 (OS-0 to OS-3).
+- **Before is re-measured** right before each Change; Δ = after − before within the entry.
+- `results.xlsx`: one sheet per area. **OS** has real columns (change_no, os_no, date, change, available_mb_before, available_mb_after, kept, notes). **Chiaki** (change_no, ch_no) and **Renderer** (change_no, r_no) have placeholder columns A, B, C after those.
+- `available_mb`: reboot, wait 1 min, `free -m`, "available" column. `peak_ram_mb`: `/usr/bin/time -v`, "Maximum resident set size". Speed: median of 3 runs.
+- Audio: `logs/audio/changeNN_label.wav`. Git: one commit per Change (`Change NN: <change>`).
+- Before each measurement: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
+- A written prediction before each Change.
+- The old Test 1/2/3 were removed.
 
 **To do:**
+- **Design your own set of measuring tests** (replaces the old Test 1/2/3).
+- Design the columns of the **Chiaki** and **Renderer** sheets (currently A, B, C).
 - Review the measuring method (`free -m`, `time -v`, median of 3).
-- Review the run template at the bottom of `log.md`.
-- Review the columns of `results.xlsx` (run, date, area, change, avail_mb, peak_rss_mb, time_s, audio_file, kept, notes).
-- Review the audio clip convention (`runNN_label.wav`, the test phrase).
-- Review the git convention (one commit per run).
-- Rewrite whatever the review changes, in `log.md`, CLAUDE.md and README.md.
+- Review the audio clip convention (`changeNN_label.wav`, the test phrase).
+- ~~Rename Runs to Changes; split `results.xlsx` by area; re-measured before/after; rewrite the `log.md` template; update `log.md`, CLAUDE.md, `pi-setup.sh`.~~ Done 20 Dec.
+- README: Claude only renamed existing wording. Add any new logging sections yourself.
 
 ---
 
 ## 3. Eva's operating system
 
-**Where it stands:** everything lives in `logs/pi-setup.sh`. Runs 0–3 done; 331 MB available after Run 3.
-- Run 0: baseline, 279 MB
-- Run 1: swap off permanently, 282 MB
-- Run 2: display reservation off (`gpu_mem=16`, KMS off), 333 MB
-- Run 3: udisks2 removed, 331 MB (noise)
+**Where it stands:** everything lives in `logs/pi-setup.sh`. Changes 0–3 (OS-0 to OS-3) done; 331 MB available after Change 3.
+- Change 0 (OS-0): baseline, 279 MB
+- Change 1 (OS-1): swap off permanently, 282 MB
+- Change 2 (OS-2): display reservation off (`gpu_mem=16`, KMS off), 333 MB
+- Change 3 (OS-3): udisks2 removed, 331 MB (noise)
 
 Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
 **To do:**
-- Run 4: remove polkit (planned, commented out in `pi-setup.sh`). Check first whether polkitd is even running after a fresh boot (it's D-Bus-activated, like udisks2). Re-test `sudo` and Wi-Fi after.
-- Run 5: journald in RAM only, small cap (planned, commented out).
+- Remove polkit (planned, gets its Change number when it runs; commented out in `pi-setup.sh`). Check first whether polkitd is even running after a fresh boot (it's D-Bus-activated, like udisks2). Re-test `sudo` and Wi-Fi after.
+- journald in RAM only, small cap (planned, commented out).
 - NetworkManager replacement: listed as a last resort.
-- Access-point mode: Eva emits her own Wi-Fi and the phone joins it. Goes into `pi-setup.sh` as a measured run.
+- Access-point mode: Eva emits her own Wi-Fi and the phone joins it. Goes into `pi-setup.sh` as a measured OS Change.
 - Decide how the PC reaches Eva over SSH once she's in AP mode (PC joins her network, or Eva switches modes).
 
 ---
 
-## 4. Model tests
+## 4. Model measurements
 
-**Where it stands:** `work/load_models.py` (Test 1) is written and not yet run. The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
+**Where it stands:** `work/load_models.py` (RAM cost of loading each model) is written and not yet run. The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
 
 **To do:**
 - Copy `load_models.py` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.
-- Test 1: RAM cost of loading each of the 8 models alone, then all together. Log it.
-- Test 2: the vocoder alone on a dummy mel (~5 s of audio), peak RAM. Not written yet.
-- Test 3: the full pipeline end to end (linguistic/duration, pitch, variance, acoustic, vocoder). Needs the renderer (section 5).
+- Measuring tests: to be designed first (section 2).
 
 ---
 

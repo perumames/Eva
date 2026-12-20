@@ -2,7 +2,7 @@
 # pi-setup.sh: the single source of truth for how Eva's OS is configured.
 #
 # Rule: every OS change lives here. If it's not in this script, it doesn't count.
-# Each section is tagged with the run number that measured it.
+# Each section is tagged with the Change number (and OS number) that measured it.
 # Sections stay commented out until they've been tested and kept.
 #
 # Usage (on the Pi):  sudo bash pi-setup.sh
@@ -39,12 +39,12 @@ comment_out() {
 }
 
 # ===================================================================
-# Run 0: baseline. No changes.
+# Change 0 (OS-0): baseline. No changes.
 # ===================================================================
 
 # ===================================================================
-# Run 1: swap off, ACTIVE (user decision 2026-12-19: no swap, ever, for all
-# tests, runs and the final doll). Not an experiment, a ground rule.
+# Change 1 (OS-1): swap off, ACTIVE (user decision 2026-12-19: no swap, ever, for all
+# changes and the final doll). Not an experiment, a ground rule.
 # Default on trixie: rpi-swap, Mechanism zram+file (zram0 + /var/swap
 # on the SD card as writeback). With no swap, over-budget = OOM kill
 # (exit 137), never silent slowdown.
@@ -60,8 +60,8 @@ swapoff -a
 #                       ls -l /var/swap (should say "No such file")
 
 # ===================================================================
-# Run 2: trim GPU/display reservation, KEPT (2026-12-19)
-# 282 -> 333 MB available (+51). Linux total 415 -> 462 MB.
+# Change 2 (OS-2): trim GPU/display reservation, KEPT (2026-12-19)
+# 281 -> 333 MB available (+52; before re-measured). Linux total 415 -> 462 MB.
 # gpu_mem 64M -> 16M did almost all of it; KMS off shrank CMA 256 -> 64 MB
 # but that barely changed "available". No HDMI video/audio afterwards.
 # ===================================================================
@@ -71,10 +71,10 @@ set_config camera_auto_detect 0
 set_config display_auto_detect 0
 
 # ===================================================================
-# Run 3: remove udisks2, KEPT (2026-12-19)
+# Change 3 (OS-3): remove udisks2, KEPT (2026-12-19)
 # 333 -> 331 MB available (noise). udisksd is D-Bus-activated and was
 # already not running at boot, so no idle gain. Kept to remove the risk
-# of it waking mid-render (~13 MB RSS at Run 0). Not needed headless.
+# of it waking mid-render (~13 MB RSS at Change 0). Not needed headless.
 # Guard: a plain `apt-get purge -y` would silently also remove anything
 # that depends on udisks2. So simulate first, and abort if the purge
 # would take anything other than udisks2 with it.
@@ -85,21 +85,21 @@ set_config display_auto_detect 0
 if dpkg -s udisks2 &>/dev/null; then
   removals=$(apt-get -s purge udisks2 | awk '/^Purg /{print $2}' | tr '\n' ' ')
   if [[ "${removals% }" != "udisks2" ]]; then
-    echo "ABORT Run 3: purging udisks2 would also remove: ${removals}"
+    echo "ABORT Change 3: purging udisks2 would also remove: ${removals}"
     exit 1
   fi
   DEBIAN_FRONTEND=noninteractive apt-get purge -y udisks2
 else
-  echo "Run 3: udisks2 already removed"
+  echo "Change 3: udisks2 already removed"
 fi
 
 # ===================================================================
-# Run 4 (planned): remove polkit (test that sudo/networking still work after!)
+# Planned (Change number given when it runs): remove polkit (test that sudo/networking still work after!)
 # ===================================================================
 # apt-get purge -y polkitd
 
 # ===================================================================
-# Run 5 (planned): journald in RAM only, small cap
+# Planned (Change number given when it runs): journald in RAM only, small cap
 # ===================================================================
 # mkdir -p /etc/systemd/journald.conf.d
 # printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=8M\n' > /etc/systemd/journald.conf.d/eva.conf

@@ -29,10 +29,10 @@ doll-voice\
 ├── TODO.md
 ├── LICENSE            ← MIT, for the code and docs
 ├── logs\
-│   ├── log.md         ← experiment log, one entry per run
-│   ├── results.xlsx   ← the numbers, one row per run
+│   ├── log.md         ← experiment log, one entry per Change
+│   ├── results.xlsx   ← the numbers, one sheet per area (OS, Chiaki, Renderer)
 │   ├── pi-setup.sh    ← every OS change on the Pi
-│   └── audio\         ← test renders, runNN_label.wav
+│   └── audio\         ← test renders, changeNN_label.wav
 └── work\              ← copied to ~/doll-voice on the Pi
     ├── load_models.py ← RAM cost of loading each model
     └── voicebank\     ← DiffSinger voicebank (not included, see Setup)
@@ -121,13 +121,13 @@ To check a different folder: `python load_models.py <folder>`. The peak RAM for 
 
 ### `logs/pi-setup.sh`
 
-Runs on the Pi, with `sudo`. The single source of truth for the Pi's OS configuration: every OS change is a section tagged with the run that measured it. It backs up `/boot/firmware/config.txt` to `config.txt.orig` the first time, and is safe to run more than once.
+Runs on the Pi, with `sudo`. The single source of truth for the Pi's OS configuration: every OS change is a section tagged with the Change that measured it. It backs up `/boot/firmware/config.txt` to `config.txt.orig` the first time, and is safe to run more than once.
 
 Currently active:
 
-- **Run 1:** swap off (including zram).
-- **Run 2:** smaller GPU/display memory reservation (`gpu_mem=16`, KMS display driver off, camera and display auto-detect off). No HDMI output afterwards.
-- **Run 3:** `udisks2` removed.
+- **Change 1:** swap off (including zram).
+- **Change 2:** smaller GPU/display memory reservation (`gpu_mem=16`, KMS display driver off, camera and display auto-detect off). No HDMI output afterwards.
+- **Change 3:** `udisks2` removed.
 
 Later sections are commented out until they're measured. Changes take effect after a reboot.
 

@@ -1,5 +1,5 @@
 """
-Test 1: How much RAM does each DiffSinger ONNX model cost just to LOAD?
+How much RAM does each DiffSinger ONNX model cost just to LOAD?
 Run on the Pi (inside the venv):
     /usr/bin/time -v python load_models.py [folder]
 Default folder: voicebank/ next to this script (searched recursively for
