@@ -6,6 +6,8 @@ One entry per **Change**, in chronological order. Each Change changes exactly on
 
 **Before and after:** every Change is measured **right before** it (re-measured on the current state, not copied from the previous entry) and right after. Δ = after − before, within the same entry.
 
+**`[Claude-led]`** after a heading's date: Claude coordinated that Change from start to finish (so far Changes 2 and 3).
+
 **How measurements are taken (keep this identical every time):**
 - **available_mb** (what Eva has left): reboot, wait 1 min, `free -m`, take the **available** column.
 - **peak_ram_mb** (the most RAM a program used at once): `/usr/bin/time -v`, take **Maximum resident set size** (KB ÷ 1024 = MB).
@@ -60,7 +62,7 @@ Update this table whenever any of these change, and note the Change number where
 
 ---
 
-## Change 2 (OS-2): display memory reservation off (2026-12-19)
+## Change 2 (OS-2): display memory reservation off (2026-12-19) [Claude-led]
 
 - **Hypothesis:** No clue how much change to expect
 - **Change:** bundle of 4 `config.txt` settings, applied together as one logical change ("display stack off"): comment out `dtoverlay=vc4-kms-v3d`, set `gpu_mem=16`, `camera_auto_detect=0`, `display_auto_detect=0`. Lives in `pi-setup.sh`, "Change 2" section. Because it's a bundle, the result can't be attributed to a single setting. Side effect: no HDMI video or HDMI audio (fine: headless; `dtparam=audio=on` stays, and her audio will be I2S).
@@ -100,7 +102,7 @@ dtoverlay=nospi10\
 
 ---
 
-## Change 3 (OS-3): remove udisks2 (2026-12-19)
+## Change 3 (OS-3): remove udisks2 (2026-12-19) [Claude-led]
 
 - **Hypothesis:** *(written by Claude, after the "before" check had already shown udisksd wasn't running, so not a blind prediction.)* Gain of roughly 0 to 8 MB. udisksd used 12.8 MB RSS at Change 0, but part of that is shared libraries that stay in RAM for other processes, so only its private memory (~5–8 MB) could come back. And udisks2 is D-Bus-activated (started on demand), so if it isn't running at boot, removing it gives back nothing at idle.
 - **Change:** `apt-get purge udisks2` (the desktop disk auto-mount daemon; nothing to auto-mount on a headless Pi). Lives in `pi-setup.sh`, "Change 3" section. The script simulates the purge first and aborts if anything besides udisks2 would be removed. Leftover libraries not autoremoved (disk, not RAM).
@@ -121,7 +123,7 @@ dtoverlay=nospi10\
 
 <!-- Template, copy for each Change:
 
-## Change NN (OS-N / CH-N / R-N): <short name> (YYYY-MM-DD)
+## Change NN (OS-N / CH-N / R-N): <short name> (YYYY-MM-DD) [Claude-led, only if it applies]
 
 - **Hypothesis:** what I expect and why
 - **Change:** exactly one change (for OS: where it lives in logs/pi-setup.sh)
