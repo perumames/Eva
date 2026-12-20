@@ -1,43 +1,75 @@
-# doll-voice: testing on Eva (the real Pi Zero 2 WH)
+# Eva: 3 Part Project
+## Introduction
 
-All tests run on the real board, `Eva` (user `eva`), over SSH. The PC is only where you edit files and keep the logs. Scripts get copied to the Pi and run there.
+Project Eva is my attempt at getting a doll to sing via a Raspberry Pi Zero 2W attached to her doll bag.
 
-DISCLAIMER: This project makes heavy use of Claude Code and is intended for my own personal use
+The vision involves me grabbing my phone and connecting to her Wi-Fi access point, opening her web app which would be an OpenUTAU style piano roll editor, composing a song using her voicebank, and playing the song through some speakers on the bag.
+
+This project is purely for my own personal use and learning.
+
+Claude is heavily used in all aspects of this project.
+
+### 1. Fitting a DiffSinger model into a RaspberryPi Zero 2W
+
+The first phase of this project involves taking a DiffSinger voicebank and making it work within the heavily limited resources of a RaspberryPI Zero 2W. This includes trimming the voicebank itself and writing a lightweight renderer. 
+
+### 2. Web-Base Piano-Roll Editor via Wi-Fi for DiffSinger
+
+The second phase of this project involves writing a web-based piano-roll editor in the style of OpenUTAU that will be rendered by a phone connecting through the Wi-Fi access point emitted by the Pi Zero 2W. This allows for easy and lightweight access to most if not all of the optimized DiffSinger model's capabilities.
+
+### 3. Custom DiffSinger Voicebank
+
+The third and final phase has me training my own DiffSinger Voicebank to be the personalized voice of the doll, replacing the previously used voicebank.
+
+## Files
 
 ```
 doll-voice\
-├── README.md            ← this file
-├── HOW-IT-WORKS.md      ← explainer (private, not in this repo)
-├── CLAUDE.md            ← project context for Claude Code (private, not in this repo)
+├── README.md          ← this file
+├── TODO.md
+├── LICENSE            ← MIT, for the code and docs
 ├── logs\
-│   ├── log.md           ← experiment log (one entry per run)
-│   ├── results.xlsx     ← numbers only, one row per run
-│   ├── pi-setup.sh      ← every OS change on the Pi (run with sudo)
-│   └── audio\           ← test-phrase renders, runNN_label.wav
-└── work\                ← what gets copied to the Pi (~/doll-voice)
-    ├── load_models.py   ← Test 1: RAM cost of loading each model
-    └── voicebank\       ← DiffSinger voicebank(s) (not in this repo, see below)
+│   ├── log.md         ← experiment log, one entry per run
+│   ├── results.xlsx   ← the numbers, one row per run
+│   ├── pi-setup.sh    ← every OS change on the Pi
+│   └── audio\         ← test renders, runNN_label.wav
+└── work\              ← copied to ~/doll-voice on the Pi
+    ├── load_models.py ← RAM cost of loading each model
+    └── voicebank\     ← DiffSinger voicebank (not included, see Setup)
 ```
 
-**The voicebank is not included.** Benchmarks use [CHiAKi v1.8.1](https://huggingface.co/chiakic/chiaki-diffsinger) ([chiaki.ch](https://chiaki.ch)). Its terms don't allow distributing the voicebank on its own, so download `Chiaki.zip` from the author and extract it into `work\voicebank\` (it becomes `work\voicebank\Chiaki\`). Its vocoder is Apache 2.0.
+## Setup
 
-**Test renders** in `logs\audio\` are made with it. Vocal: CHiAKi (DiffSinger).
+Everything runs on the Pi itself. The PC is only used to edit files and copy them over SSH. Commands for the PC are PowerShell; commands for the Pi are bash.
 
-**License:** the code and docs in this repo are MIT ([LICENSE](LICENSE)). That doesn't cover any voicebank: those keep their own authors' licences.
+### 1. The Pi
 
-(`work\.venv` and `work\.idea` are for PyCharm on the PC. Don't copy them to the Pi.)
+Raspberry Pi OS Lite 64-bit (Debian 13 trixie), flashed with Raspberry Pi Imager, with Wi-Fi and SSH set up in Imager. Hostname `Eva`, user `eva`.
 
----
-
-## One-time setup on the Pi
-
-SSH in from PowerShell on the PC:
+Connect from the PC:
 
 ```powershell
 ssh eva@Eva.local
 ```
 
-Then, on the Pi:
+If the hostname doesn't resolve, use the Pi's IP address from the router's device list.
+
+### 2. OS configuration
+
+All OS changes are in `logs/pi-setup.sh` (see [Scripts](#scripts)). Copy it over, run it, then reboot:
+
+```powershell
+scp logs\pi-setup.sh eva@Eva.local:~/
+```
+
+```bash
+sudo bash ~/pi-setup.sh
+sudo reboot
+```
+
+### 3. Python environment
+
+On the Pi:
 
 ```bash
 sudo apt update
@@ -47,33 +79,37 @@ python3 -m venv ~/doll-voice/.venv
 ~/doll-voice/.venv/bin/pip install onnxruntime numpy psutil
 ```
 
-- `time` gives you GNU `/usr/bin/time -v`, which reports peak RAM. The shell's built-in `time` doesn't.
-- The venv is needed because Debian won't let `pip` install into the system Python.
-- Write the installed versions into the environment table in `logs\log.md`:
-  ```bash
-  ~/doll-voice/.venv/bin/python -c "import onnxruntime, numpy, sys; print(sys.version, onnxruntime.__version__, numpy.__version__)"
-  ```
+- `time` installs GNU `/usr/bin/time`, whose `-v` flag reports peak RAM. The shell's built-in `time` doesn't.
+- The venv is needed because Debian doesn't let `pip` install into the system Python.
 
----
+### 4. Voicebank
 
-## Copying files to the Pi (from PowerShell on the PC)
-
-From the `doll-voice` folder:
-
-```powershell
-scp work\load_models.py eva@Eva.local:~/doll-voice/
-```
+The voicebank is not included in this repo. Download `Chiaki.zip` ([CHiAKi v1.8.1](https://huggingface.co/chiakic/chiaki-diffsinger)) and extract it to `work\voicebank\Chiaki\`. Then copy it to the Pi (about 515 MB, so copy it once and check free space with `df -h ~` first):
 
 ```powershell
 scp -r work\voicebank eva@Eva.local:~/doll-voice/
 ```
 
-- The voicebank is ~515 MB, so copy it once. Check there's room first with `df -h ~` on the Pi.
-- After editing a script on the PC, re-copy just that script.
+Test renders made with it are credited "Vocal: CHiAKi (DiffSinger)". The voicebank keeps its own licence; its vocoder is Apache 2.0.
 
----
+`work\.venv` is a PyCharm environment for the PC only. Don't copy it to the Pi.
 
-## Running a test (on the Pi)
+## Scripts
+
+### `work/load_models.py`
+
+Runs on the Pi. Measures how much RAM the voicebank's ONNX models take just to load, before any rendering.
+
+It finds every `.onnx` file under `voicebank/` (subfolders included) and reports:
+
+- **Each model alone:** RAM added by loading it, file size, load time, and its input and output names and shapes.
+- **All models together:** total RAM with every model loaded at once.
+
+ONNX Runtime is limited to 1 thread. Sizes are printed in MiB, labelled "MB".
+
+```powershell
+scp work\load_models.py eva@Eva.local:~/doll-voice/
+```
 
 ```bash
 cd ~/doll-voice
@@ -81,59 +117,23 @@ source .venv/bin/activate
 /usr/bin/time -v python load_models.py
 ```
 
-Before each test, check two things and note them in the log:
+To check a different folder: `python load_models.py <folder>`. The peak RAM for the whole run is the "Maximum resident set size" line from `/usr/bin/time -v`. "Killed" or exit code 137 means the out-of-memory killer stopped it.
 
-1. **Free memory:** `free -m`, "available" column. Run 0 baseline: 279 MB.
-2. **Swap:** `swapon --show`. On the real board, going over the memory limit doesn't always mean an instant "Killed". If swap is on, the Pi may start swapping instead: very slow, it wears the SD card, and the results look like success. Write down whether swap was on.
+### `logs/pi-setup.sh`
 
-Power: the Pi is still powered from a PC USB port. Heavy loads can cause undervoltage and random crashes. Check `vcgencmd get_throttled` after a test (`0x0` = all good), and get the 5 V / 2.5 A supply before real render benchmarks.
+Runs on the Pi, with `sudo`. The single source of truth for the Pi's OS configuration: every OS change is a section tagged with the run that measured it. It backs up `/boot/firmware/config.txt` to `config.txt.orig` the first time, and is safe to run more than once.
 
----
+Currently active:
 
-## Test 1: `load_models.py`
+- **Run 1:** swap off (including zram).
+- **Run 2:** smaller GPU/display memory reservation (`gpu_mem=16`, KMS display driver off, camera and display auto-detect off). No HDMI output afterwards.
+- **Run 3:** `udisks2` removed.
 
-Finds every `.onnx` file under `voicebank/` (including subfolders) and measures:
+Later sections are commented out until they're measured. Changes take effect after a reboot.
 
-- **Each model alone**: RAM cost of loading it, file size, load time, and its input and output names and shapes (you'll need these later to chain the models into a full render).
-- **All models together**: total RAM with everything loaded. Pessimistic: CHiAKi has 8 models (~512 MB of files), and a real render loads one stage at a time.
+If a `config.txt` change stops the Pi from booting, put the SD card in the PC, open the `bootfs` partition and restore `config.txt.orig`.
 
-Check another folder instead with: `python load_models.py ~/doll-voice/some_folder`
 
----
+## License
 
-## Reading the results
-
-| What you see | What it means |
-|---|---|
-| `Maximum resident set size (kbytes)` | Peak RAM of the whole run. Divide by 1024 for MB. **This is the key number.** |
-| `RAM +X MB` per model | What that model costs just to sit in memory |
-| `Killed` / exit status **137** | The kernel's out-of-memory killer stopped it. **That's a result, not a bug.** Log it. Confirm with `sudo dmesg \| grep -i oom`. |
-| Run becomes extremely slow, Pi unresponsive | Probably swapping. Ctrl+C, log it as "over the limit (swapping)". |
-| Load / render times | Real Pi numbers. Use the median of 3 runs. |
-
-Rule of thumb: if *loading* a single model is near the available memory, fp32 leaves no room for rendering.
-
----
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `ssh: Could not resolve hostname eva.local` | Use the Pi's IP address instead (check your router's device list). |
-| `/usr/bin/time: No such file or directory` | `sudo apt install -y time` |
-| `ModuleNotFoundError: onnxruntime` | You forgot `source .venv/bin/activate`. |
-| `No .onnx files found` | The voicebank isn't in `~/doll-voice/voicebank/` yet, or it's still zipped. |
-
----
-
-## Logging
-
-Every run gets an entry in `logs\log.md` (template at the bottom of that file) and a row in `logs\results.xlsx`. Keep failures too. This log becomes the fp32 vs int8 singing comparison that doesn't exist online yet.
-
----
-
-## The plan (in order)
-
-1. **Measure fp32**: load-only test (this), then vocoder alone, then full pipeline.
-2. **Optimize**: chunked vocoder rendering, int8 quantization, listen and compare.
-3. **OS trims** (alongside): GPU memory reservation, then daemons. Each one goes into `logs\pi-setup.sh` and gets measured with `free -m`. No swap or zram, ever: swap stays off.
+The code and docs in this repo are MIT ([LICENSE](LICENSE)). That doesn't cover any voicebank: voicebanks keep their own authors' licences.
