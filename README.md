@@ -34,7 +34,7 @@ doll-voice\
 │   ├── pi-setup.sh    ← every OS change on the Pi
 │   └── audio\         ← test renders, changeNN_label.wav
 └── work\              ← copied to ~/doll-voice on the Pi
-    ├── load_models.py ← RAM cost of loading each model
+    ├── load_models\   ← RAM cost and load time of each model, one process per model
     └── voicebank\     ← DiffSinger voicebank (not included, see Setup)
 ```
 
@@ -76,7 +76,7 @@ sudo apt update
 sudo apt install -y time python3-venv
 mkdir -p ~/doll-voice
 python3 -m venv ~/doll-voice/.venv
-~/doll-voice/.venv/bin/pip install onnxruntime numpy psutil
+~/doll-voice/.venv/bin/pip install onnxruntime numpy
 ```
 
 - `time` installs GNU `/usr/bin/time`, whose `-v` flag reports peak RAM. The shell's built-in `time` doesn't.
@@ -96,28 +96,29 @@ Test renders made with it are credited "Vocal: CHiAKi (DiffSinger)". The voiceba
 
 ## Scripts
 
-### `work/load_models.py`
+### `work/load_models/`
 
-Runs on the Pi. Measures how much RAM the voicebank's ONNX models take just to load, before any rendering.
+Runs on the Pi. Measures how much RAM each of CHiAKi's ONNX models takes just to load, before any rendering, and how long loading takes.
 
-It finds every `.onnx` file under `voicebank/` (subfolders included) and reports:
+Every model is loaded by its own child script in its own fresh process, so no model inherits memory left behind by another:
 
-- **Each model alone:** RAM added by loading it, file size, load time, and its input and output names and shapes.
-- **All models together:** total RAM with every model loaded at once.
+- `load_none.py`: no model, only Python + onnxruntime (the baseline every other peak includes).
+- `load_linguistic_dur.py`, `load_dur.py`, `load_linguistic_pitch.py`, `load_pitch.py`, `load_linguistic_variance.py`, `load_variance.py`, `load_acoustic.py`, `load_vocoder.py`: one model each.
+- `load_all.py`: all 8 models loaded together.
 
-ONNX Runtime is limited to 1 thread. Sizes are printed in MiB, labelled "MB".
+The parent, `load_models.py`, runs each child inside `/usr/bin/time -v` and takes its "Maximum resident set size" as the peak RAM. Each child prints its own load time. The results go to `load_models_YYYY-MM-DD_HH-MM-SS.csv` in the same folder, one row per child, with columns `date, script, model, peak_ram_mb, load_s, completed, notes`. `peak_ram_mb` is KiB ÷ 1024 (MiB, like `free -m`). A child killed by the out-of-memory killer (signal 9) gets `completed = no` and a note, and the rest still run.
+
+ONNX Runtime runs in parallel execution mode with one inter-op thread per core and 1 intra-op thread.
 
 ```powershell
-scp work\load_models.py eva@Eva.local:~/doll-voice/
+scp -r work\load_models eva@Eva.local:~/doll-voice/
 ```
 
 ```bash
-cd ~/doll-voice
-source .venv/bin/activate
-/usr/bin/time -v python load_models.py
+cd ~/doll-voice/load_models
+source ../.venv/bin/activate
+python load_models.py
 ```
-
-To check a different folder: `python load_models.py <folder>`. The peak RAM for the whole run is the "Maximum resident set size" line from `/usr/bin/time -v`. "Killed" or exit code 137 means the out-of-memory killer stopped it.
 
 ### `logs/pi-setup.sh`
 

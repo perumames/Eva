@@ -11,7 +11,6 @@ One entry per **Change**, in chronological order. Each Change changes exactly on
 **How measurements are taken (keep this identical every time):**
 - **available_mb** (what Eva has left): reboot, wait 1 min, `free -m`, take the **available** column.
 - **peak_ram_mb** (the most RAM a program used at once): `/usr/bin/time -v`, take **Maximum resident set size** (KB ÷ 1024 = MB).
-- **Speed:** 3 runs, log the **median**.
 - Numbers also go in `results.xlsx` (same folder), on the sheet for the Change's area: **OS**, **Chiaki** or **Renderer**. The Chiaki and Renderer sheets have `change_no` and their own number (`ch_no`, `r_no`), then placeholder columns (A, B, C).
 - Audio for model changes goes in `logs/audio/changeNN_<label>.wav` (same test phrase every time).
 - Commit after every Change: `git commit -am "Change NN: <change>"`.

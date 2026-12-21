@@ -10,6 +10,7 @@ Sections are in priority order.
 
 **To do:**
 - ~~Rewrite it in your own style.~~ Done 20 Dec.
+- Write a section in the README that covers the logging framework.
 
 ---
 
@@ -19,7 +20,7 @@ Sections are in priority order.
 - Every experiment is a **Change**: one thing changed, with a shared number across all areas (Change 0, 1, 2…, gives the order) and an area number (`OS-N`, `CH-N`, `R-N`). Runs 0–3 became Changes 0–3 (OS-0 to OS-3).
 - **Before is re-measured** right before each Change; Δ = after − before within the entry.
 - `results.xlsx`: one sheet per area. **OS** has real columns (change_no, os_no, date, change, available_mb_before, available_mb_after, kept, notes). **Chiaki** (change_no, ch_no) and **Renderer** (change_no, r_no) have placeholder columns A, B, C after those.
-- `available_mb`: reboot, wait 1 min, `free -m`, "available" column. `peak_ram_mb`: `/usr/bin/time -v`, "Maximum resident set size". Speed: median of 3 runs.
+- `available_mb`: reboot, wait 1 min, `free -m`, "available" column. `peak_ram_mb`: `/usr/bin/time -v`, "Maximum resident set size".
 - Audio: `logs/audio/changeNN_label.wav`. Git: one commit per Change (`Change NN: <change>`).
 - Before each measurement: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
 - A written prediction before each Change.
@@ -28,7 +29,7 @@ Sections are in priority order.
 **To do:**
 - **Design your own set of measuring tests** (replaces the old Test 1/2/3).
 - Design the columns of the **Chiaki** and **Renderer** sheets (currently A, B, C).
-- Review the measuring method (`free -m`, `time -v`, median of 3).
+- Review the measuring method (`free -m`, `time -v`).
 - Review the audio clip convention (`changeNN_label.wav`, the test phrase).
 - ~~Rename Runs to Changes; split `results.xlsx` by area; re-measured before/after; rewrite the `log.md` template; `change_no` + area number on every sheet; `[Claude-led]` tag; update `log.md`, CLAUDE.md, `pi-setup.sh`.~~ Done 20 Dec.
 - README: Claude only renamed existing wording. Add any new logging sections yourself.
@@ -56,11 +57,12 @@ Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
 ## 4. Model measurements
 
-**Where it stands:** `work/load_models.py` (RAM cost of loading each model) is written and not yet run. The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
+**Where it stands:** `work/load_models/` (RAM cost and load time of each model, one fresh process per model, results to a CSV) was rewritten on 21 Dec and is not yet run on the Pi. It will be Change 4 (CH-0). The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
 
 **To do:**
-- Copy `load_models.py` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.
+- Copy `work/load_models/` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.
 - Measuring tests: to be designed first (section 2).
+- Properly learn what inter-op and intra-op threads are, and how they relate to cores, threads and ONNX Runtime's execution modes (`load_models` now uses parallel mode, one inter-op thread per core, 1 intra-op thread).
 
 ---
 
