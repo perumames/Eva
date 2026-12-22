@@ -136,6 +136,25 @@ Later sections are commented out until they're measured. Changes take effect aft
 
 If a `config.txt` change stops the Pi from booting, put the SD card in the PC, open the `bootfs` partition and restore `config.txt.orig`.
 
+## Logging
+
+Every experiment is a **Change**: one thing is changed, measured before and after, and then kept or reverted. Failed experiments are logged too.
+
+Each Change has two numbers:
+
+- a **shared number** (Change 0, 1, 2…) that runs across the whole project and gives the order;
+- an **area number**: `OS-N` for the Pi's operating system, `CH-N` for the CHiAKi models, `R-N` for the renderer.
+
+For example, Change 2 is also OS-2. The "before" is measured again right before each Change, not copied from the previous entry.
+
+The records are in `logs\`:
+
+- `log.md`: one written entry per Change, with the hypothesis, the measurements, the decision and any surprises. How each measurement is taken is explained at the top of [log.md](logs/log.md).
+- `results.xlsx`: the numbers only, one sheet per area.
+- `audio\`: a render of the same test phrase after every model change.
+- `pi-setup.sh`: the OS changes themselves (see [Scripts](#scripts)).
+
+Each Change also gets its own git commit. Entries tagged `[Claude-led]` are Changes that Claude coordinated from start to finish.
 
 ## License
 

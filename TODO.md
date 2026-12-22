@@ -6,11 +6,11 @@ Sections are in priority order.
 
 ## 1. Rewrite the README
 
-**Where it stands:** `README.md` currently covers: a short intro and disclaimer, the folder tree, the voicebank and licence notes, one-time Pi setup, copying files to the Pi, running a test, Test 1, reading the results, troubleshooting, logging, and the plan.
+**Where it stands:** rewritten. `README.md` currently covers: an introduction with the three phases of the project, the folder tree, setup (the Pi, OS configuration, Python environment, voicebank), the scripts, logging, and the licence.
 
 **To do:**
 - ~~Rewrite it in your own style.~~ Done 20 Dec.
-- Write a section in the README that covers the logging framework.
+- ~~Write a section in the README that covers the logging framework.~~ Done 22 Dec.
 
 ---
 
@@ -19,7 +19,7 @@ Sections are in priority order.
 **Where it stands:** restructured 20 Dec. The method is at the top of `logs/log.md` and in CLAUDE.md.
 - Every experiment is a **Change**: one thing changed, with a shared number across all areas (Change 0, 1, 2…, gives the order) and an area number (`OS-N`, `CH-N`, `R-N`). Runs 0–3 became Changes 0–3 (OS-0 to OS-3).
 - **Before is re-measured** right before each Change; Δ = after − before within the entry.
-- `results.xlsx`: one sheet per area. **OS** has real columns (change_no, os_no, date, change, available_mb_before, available_mb_after, kept, notes). **Chiaki** (change_no, ch_no) and **Renderer** (change_no, r_no) have placeholder columns A, B, C after those.
+- `results.xlsx`: one sheet per area. **OS** has real columns (change_no, os_no, date, change, available_mb_before, available_mb_after, kept, notes). **Chiaki** has real columns too (change_no, ch_no, date, change, available_mb_before, peak_ram_mb, total_load_s, completed, kept, notes). **Renderer** (change_no, r_no) has placeholder columns A, B, C after those.
 - `available_mb`: reboot, wait 1 min, `free -m`, "available" column. `peak_ram_mb`: `/usr/bin/time -v`, "Maximum resident set size".
 - Audio: `logs/audio/changeNN_label.wav`. Git: one commit per Change (`Change NN: <change>`).
 - Before each measurement: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
@@ -28,11 +28,11 @@ Sections are in priority order.
 
 **To do:**
 - **Design your own set of measuring tests** (replaces the old Test 1/2/3).
-- Design the columns of the **Chiaki** and **Renderer** sheets (currently A, B, C).
+- Design the columns of the **Renderer** sheet (currently A, B, C).
 - Review the measuring method (`free -m`, `time -v`).
 - Review the audio clip convention (`changeNN_label.wav`, the test phrase).
 - ~~Rename Runs to Changes; split `results.xlsx` by area; re-measured before/after; rewrite the `log.md` template; `change_no` + area number on every sheet; `[Claude-led]` tag; update `log.md`, CLAUDE.md, `pi-setup.sh`.~~ Done 20 Dec.
-- README: Claude only renamed existing wording. Add any new logging sections yourself.
+- ~~README: add a logging section.~~ Done 22 Dec (written by Claude).
 
 ---
 
