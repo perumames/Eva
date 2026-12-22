@@ -73,9 +73,10 @@ with open(csv_path, "w", newline="") as f:
             if line.startswith("load_s="):
                 load_s = line.split("=", 1)[1]
 
-        if "Command terminated by signal 9" in time_report:
+        # time prints these messages before its report, so search all of stderr, not just time_report.
+        if "Command terminated by signal 9" in result.stderr:
             completed, notes = "no", "killed (signal 9, OOM killer)"
-        elif "Command terminated by signal" in time_report or "Command exited with non-zero status" in time_report:
+        elif "Command terminated by signal" in result.stderr or "Command exited with non-zero status" in result.stderr:
             completed, notes = "no", "failed, see the error printed above this row"
         else:
             completed, notes = "yes", ""
