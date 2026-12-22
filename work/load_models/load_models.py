@@ -1,10 +1,10 @@
 """
 How much RAM does each CHiAKi model cost just to LOAD, and how long does loading take?
 
-Every model is loaded by its own child script, in its own fresh process, so no model
-inherits memory left behind by another. Each child runs inside /usr/bin/time -v, whose
-"Maximum resident set size" is that process's peak RAM. The children print their own
-load time.
+Every row is measured by running load_child.py in its own fresh process, so no model
+inherits memory left behind by another. The child gets the models to load as command-line
+arguments. Each child runs inside /usr/bin/time -v, whose "Maximum resident set size" is
+that process's peak RAM. The child prints its own load time.
 
 Run on the Pi, inside the venv:
     python load_models.py
@@ -20,21 +20,26 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# (child script, what it loads)
-CHILDREN = [
-    ("load_none.py",                 "none (Python + onnxruntime only)"),
-    ("load_linguistic_dur.py",       "files/linguistic-dur.onnx"),
-    ("load_dur.py",                  "files/dur.onnx"),
-    ("load_linguistic_pitch.py",     "files/linguistic-pitch.onnx"),
-    ("load_pitch.py",                "files/pitch.onnx"),
-    ("load_linguistic_variance.py",  "files/linguistic-variance.onnx"),
-    ("load_variance.py",             "files/variance.onnx"),
-    ("load_acoustic.py",             "files/acoustic.onnx"),
-    ("load_vocoder.py",              "dsvocoder/chiaki_vocoder_2026.12.1.onnx"),
-    ("load_all.py",                  "all 8 together"),
+CHILD = HERE / "load_child.py"
+
+# Paths are relative to voicebank/Chiaki/
+MODELS = [
+    "files/linguistic-dur.onnx",
+    "files/dur.onnx",
+    "files/linguistic-pitch.onnx",
+    "files/pitch.onnx",
+    "files/linguistic-variance.onnx",
+    "files/variance.onnx",
+    "files/acoustic.onnx",
+    "dsvocoder/chiaki_vocoder_2026.12.1.onnx",
 ]
 
-COLUMNS = ["date", "script", "model", "peak_ram_mb", "load_s", "completed", "notes"]
+# (label for the CSV's model column, models the child loads)
+RUNS = [("none (Python + onnxruntime only)", [])]
+RUNS += [(model, [model]) for model in MODELS]
+RUNS += [("all 8 together", MODELS)]
+
+COLUMNS = ["date", "model", "peak_ram_mb", "load_s", "completed", "notes"]
 
 started = datetime.now()
 csv_path = HERE / f"load_models_{started:%Y-%m-%d_%H-%M-%S}.csv"
@@ -43,11 +48,11 @@ with open(csv_path, "w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=COLUMNS)
     writer.writeheader()
 
-    for script, model in CHILDREN:
-        print(f"--- {script} ({model})", flush=True)
+    for label, models in RUNS:
+        print(f"--- {label}", flush=True)
         try:
             result = subprocess.run(
-                ["/usr/bin/time", "-v", sys.executable, str(HERE / script)],
+                ["/usr/bin/time", "-v", sys.executable, str(CHILD), *models],
                 capture_output=True, text=True,
             )
         except FileNotFoundError:
@@ -80,8 +85,7 @@ with open(csv_path, "w", newline="") as f:
 
         row = {
             "date": f"{started:%Y-%m-%d}",
-            "script": script,
-            "model": model,
+            "model": label,
             "peak_ram_mb": peak_ram_mb,
             "load_s": load_s,
             "completed": completed,

@@ -57,7 +57,7 @@ Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
 ## 4. Model measurements
 
-**Where it stands:** `work/load_models/` (RAM cost and load time of each model, one fresh process per model, results to a CSV) was rewritten on 21 Dec and is not yet run on the Pi. It will be Change 4 (CH-0). The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
+**Where it stands:** `work/load_models/` (RAM cost and load time of each model, one fresh process per model, results to a CSV) was rewritten on 21 Dec, its child scripts were merged into one (`load_child.py`) on 22 Dec, and it is not yet run on the Pi. It will be Change 4 (CH-0). The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
 
 **To do:**
 - Copy `work/load_models/` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.

@@ -100,13 +100,13 @@ Test renders made with it are credited "Vocal: CHiAKi (DiffSinger)". The voiceba
 
 Runs on the Pi. Measures how much RAM each of CHiAKi's ONNX models takes just to load, before any rendering, and how long loading takes.
 
-Every model is loaded by its own child script in its own fresh process, so no model inherits memory left behind by another:
+One child script, `load_child.py`, loads whichever models it is given as command-line arguments (paths relative to `voicebank/Chiaki/`). It runs 10 times, each time in its own fresh process, so no model inherits memory left behind by another:
 
-- `load_none.py`: no model, only Python + onnxruntime (the baseline every other peak includes).
-- `load_linguistic_dur.py`, `load_dur.py`, `load_linguistic_pitch.py`, `load_pitch.py`, `load_linguistic_variance.py`, `load_variance.py`, `load_acoustic.py`, `load_vocoder.py`: one model each.
-- `load_all.py`: all 8 models loaded together.
+- once with no model, only Python + onnxruntime (the baseline every other peak includes);
+- once for each of the 8 models;
+- once with all 8 models loaded together.
 
-The parent, `load_models.py`, runs each child inside `/usr/bin/time -v` and takes its "Maximum resident set size" as the peak RAM. Each child prints its own load time. The results go to `load_models_YYYY-MM-DD_HH-MM-SS.csv` in the same folder, one row per child, with columns `date, script, model, peak_ram_mb, load_s, completed, notes`. `peak_ram_mb` is KiB ÷ 1024 (MiB, like `free -m`). A child killed by the out-of-memory killer (signal 9) gets `completed = no` and a note, and the rest still run.
+The parent, `load_models.py`, runs the child inside `/usr/bin/time -v` and takes its "Maximum resident set size" as the peak RAM. The child prints its own load time. The results go to `load_models_YYYY-MM-DD_HH-MM-SS.csv` in the same folder, one row per run, with columns `date, model, peak_ram_mb, load_s, completed, notes`. `peak_ram_mb` is KiB ÷ 1024 (MiB, like `free -m`). A run killed by the out-of-memory killer (signal 9) gets `completed = no` and a note, and the rest still run.
 
 ONNX Runtime runs in parallel execution mode with one inter-op thread per core and 1 intra-op thread.
 
@@ -119,6 +119,8 @@ cd ~/doll-voice/load_models
 source ../.venv/bin/activate
 python load_models.py
 ```
+
+The child can also be run on its own, for example `python load_child.py files/dur.onnx`. It then prints only the load time, not the RAM.
 
 ### `logs/pi-setup.sh`
 
