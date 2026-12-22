@@ -14,7 +14,7 @@ One entry per **Change**, in chronological order. Each Change changes exactly on
 - Numbers also go in `results.xlsx` (same folder), on the sheet for the Change's area: **OS**, **Chiaki** or **Renderer**. Every sheet starts with `change_no` and the area's own number (`os_no`, `ch_no`, `r_no`). The Renderer sheet has only placeholder columns (A, B, C) after those.
 - Audio for model changes goes in `logs/audio/changeNN_<label>.wav` (same test phrase every time).
 - Commit after every Change: `git commit -am "Change NN: <change>"`.
-- **Measuring tests:** to be designed (the old Test 1/2/3 were removed on 20 Dec).
+- **No set tests** (decided 22 Dec): each Change defines its own measurements, and its entry says what was measured and how.
 
 ---
 
@@ -120,6 +120,32 @@ dtoverlay=nospi10\
 
 ---
 
+## Change 4 (CH-0): Load Chiaki (2026-12-22)
+
+- **Hypothesis:** The pi process will likely crash from limited memory either when loading the largest model or when loading all models together, however it shouldn't have any issues with the other individual models
+- **Change:** Loading Chiaki in the Pi as is, initial empirical test of memory use of the .onnx models in the Pi
+- **Before:** free -m: 333
+- **After:** output of `load_models.py` (raw data in `work/load_models/load_models_2026-12-22_18-18-38.csv`):
+
+    | Model | peak_ram_mb | load_s | Completed |
+    |---|---|---|---|
+    | none (Python + onnxruntime only) | 45.0 | 0.000 | yes |
+    | files/linguistic-dur.onnx | 124.9 | 3.447 | yes |
+    | files/dur.onnx | 71.0 | 0.772 | yes |
+    | files/linguistic-pitch.onnx | 124.8 | 3.118 | yes |
+    | files/pitch.onnx | 100.6 | 1.545 | yes |
+    | files/linguistic-variance.onnx | 124.8 | 3.106 | yes |
+    | files/variance.onnx | 140.7 | 3.073 | yes |
+    | files/acoustic.onnx | 313.2 | 11.830 | yes |
+    | dsvocoder/chiaki_vocoder_2026.12.1.onnx | 121.4 | 3.119 | yes |
+    | all 8 together | 351.8 | - | no: killed (signal 9, OOM killer) |
+
+    - `vcgencmd get_throttled`: `throttled=0x0`
+    - `dmesg`: `Out of memory: Killed process 654 (python)`, `anon-rss:360320kB` (351.9 MB)
+- **Decision:** Keep, the models can load individually, but can't all together, so some workarounds will be used to have the models be used without all having to be loaded at once
+- **Surprises / notes:** The largest model was able to be loaded as is, so the first big memory wall is cleared without any optimizations to the models themselves
+
+---
 <!-- Template, copy for each Change:
 
 ## Change NN (OS-N / CH-N / R-N): <short name> (YYYY-MM-DD) [Claude-led, only if it applies]

@@ -24,10 +24,9 @@ Sections are in priority order.
 - Audio: `logs/audio/changeNN_label.wav`. Git: one commit per Change (`Change NN: <change>`).
 - Before each measurement: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
 - A written prediction before each Change.
-- The old Test 1/2/3 were removed.
+- No set tests (decided 22 Dec): each Change defines its own measurements, and its entry says what was measured and how.
 
 **To do:**
-- **Design your own set of measuring tests** (replaces the old Test 1/2/3).
 - Design the columns of the **Renderer** sheet (currently A, B, C).
 - Review the measuring method (`free -m`, `time -v`).
 - Review the audio clip convention (`changeNN_label.wav`, the test phrase).
@@ -61,7 +60,6 @@ Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
 **To do:**
 - Copy `work/load_models/` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.
-- Measuring tests: to be designed first (section 2).
 - Properly learn what inter-op and intra-op threads are, and how they relate to cores, threads and ONNX Runtime's execution modes (`load_models` now uses parallel mode, one inter-op thread per core, 1 intra-op thread).
 
 ---

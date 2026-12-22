@@ -1,0 +1,11 @@
+date,model,peak_ram_mb,load_s,completed,notes
+2026-12-22,none (Python + onnxruntime only),45.0,0.000,yes,
+2026-12-22,files/linguistic-dur.onnx,124.9,3.447,yes,
+2026-12-22,files/dur.onnx,71.0,0.772,yes,
+2026-12-22,files/linguistic-pitch.onnx,124.8,3.118,yes,
+2026-12-22,files/pitch.onnx,100.6,1.545,yes,
+2026-12-22,files/linguistic-variance.onnx,124.8,3.106,yes,
+2026-12-22,files/variance.onnx,140.7,3.073,yes,
+2026-12-22,files/acoustic.onnx,313.2,11.830,yes,
+2026-12-22,dsvocoder/chiaki_vocoder_2026.12.1.onnx,121.4,3.119,yes,
+2026-12-22,all 8 together,351.8,,no,"killed (signal 9, OOM killer)"
