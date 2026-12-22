@@ -14,6 +14,7 @@ One entry per **Change**, in chronological order. Each Change changes exactly on
 - Numbers also go in `results.xlsx` (same folder), on the sheet for the Change's area: **OS**, **Chiaki** or **Renderer**. Every sheet starts with `change_no` and the area's own number (`os_no`, `ch_no`, `r_no`). The Renderer sheet has only placeholder columns (A, B, C) after those.
 - Audio for model changes goes in `logs/audio/changeNN_<label>.wav` (same test phrase every time).
 - Commit after every Change: `git commit -am "Change NN: <change>"`.
+- **Renderer:** only big milestones go in this log, as `R-N` Changes. Small progress reports, the OpenUtau work, challenges and solutions go in [renderer-log.md](renderer-log.md).
 - **No set tests** (decided 22 Dec): each Change defines its own measurements, and its entry says what was measured and how.
 
 ---

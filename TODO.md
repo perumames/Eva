@@ -70,9 +70,16 @@ Afterwards the script's kill check was fixed (it marked killed runs as completed
 
 ## 5. Renderer
 
-**Where it stands:** not started. Your own Python + ONNX Runtime pipeline, running on Eva. OpenUtau's source (renderer and DiffSinger phonemizer) is a reference for stage order and expected inputs, not something to run.
+**Where it stands:** not started. Your own Python + ONNX Runtime pipeline, running on Eva. It's a sub-project with its own folder, `work/renderer/` (created 22 Dec, empty). OpenUtau's source (renderer and DiffSinger phonemizer) is a reference for stage order and expected inputs. OpenUtau itself doesn't run on Eva; it's used on the PC to compare against.
+
+**Approach (decided 22 Dec):** a Minimum Viable Product first. The first goal is Eva producing the word "Hello"; the rest is added step by step after that. To find which stage is wrong, compare with OpenUtau one stage at a time.
+
+**Logging (decided 22 Dec):** big milestones go in `logs/log.md` as `R-N` Changes, so RAM use can be compared. Small progress reports, challenges and solutions, and the OpenUtau work go in `logs/renderer-log.md`.
 
 **To do:**
+- **MVP: "Hello".** Decide which acoustic model inputs are typed in by hand and which come from a model.
+- Work out how to get OpenUtau's in-between values (not just its final audio) for the comparisons.
+- Decide what to measure the first time it runs (Renderer sheet columns, section 2).
 - Phonemizer: lyrics → phonemes. CHiAKi's dictionaries are YAML (`dsdur/dsdict-*.yaml`), so either a YAML library on Eva or a one-time JSON conversion on the PC.
 - Duration stage: `linguistic-dur.onnx` + `dur.onnx`.
 - Pitch stage: `linguistic-pitch.onnx` + `pitch.onnx`.

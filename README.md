@@ -30,11 +30,13 @@ doll-voice\
 ├── LICENSE            ← MIT, for the code and docs
 ├── logs\
 │   ├── log.md         ← experiment log, one entry per Change
+│   ├── renderer-log.md ← progress reports on the renderer
 │   ├── results.xlsx   ← the numbers, one sheet per area (OS, Chiaki, Renderer)
 │   ├── pi-setup.sh    ← every OS change on the Pi
 │   └── audio\         ← test renders, changeNN_label.wav
 └── work\              ← copied to ~/doll-voice on the Pi
     ├── load_models\   ← RAM cost and load time of each model, one process per model
+    ├── renderer\      ← the renderer (not started; first goal: "Hello")
     └── voicebank\     ← DiffSinger voicebank (not included, see Setup)
 ```
 
@@ -150,6 +152,7 @@ For example, Change 2 is also OS-2. The "before" is measured again right before 
 The records are in `logs\`:
 
 - `log.md`: one written entry per Change, with the hypothesis, the measurements, the decision and any surprises. How each measurement is taken is explained at the top of [log.md](logs/log.md).
+- `renderer-log.md`: small progress reports on the renderer, including the OpenUtau comparisons. Its big milestones go in `log.md` as `R-N` Changes.
 - `results.xlsx`: the numbers only, one sheet per area.
 - `audio\`: a render of the same test phrase after every model change.
 - `pi-setup.sh`: the OS changes themselves (see [Scripts](#scripts)).
