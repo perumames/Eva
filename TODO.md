@@ -22,7 +22,7 @@ Sections are in priority order.
 - `results.xlsx`: one sheet per area. **OS** has real columns (change_no, os_no, date, change, available_mb_before, available_mb_after, kept, notes). **Chiaki** has real columns too (change_no, ch_no, date, change, available_mb_before, peak_ram_mb, total_load_s, completed, kept, notes). **Renderer** (change_no, r_no) has placeholder columns A, B, C after those.
 - `available_mb`: reboot, wait 1 min, `free -m`, "available" column. `peak_ram_mb`: `/usr/bin/time -v`, "Maximum resident set size".
 - Audio: `logs/audio/changeNN_label.wav`. Git: one commit per Change (`Change NN: <change>`).
-- Before each measurement: `swapon --show` empty, logged. After: `vcgencmd get_throttled`.
+- Swap (decided 22 Dec): `swapon --show` only needs checking after a reflash or a big OS update, not before each measurement. After each measurement: `vcgencmd get_throttled`.
 - A written prediction before each Change.
 - No set tests (decided 22 Dec): each Change defines its own measurements, and its entry says what was measured and how.
 
@@ -42,6 +42,7 @@ Sections are in priority order.
 - Change 1 (OS-1): swap off permanently, 282 MB
 - Change 2 (OS-2): display reservation off (`gpu_mem=16`, KMS off), 333 MB
 - Change 3 (OS-3): udisks2 removed, 331 MB (noise)
+- Re-measured right before Change 4: 333 MB
 
 Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
@@ -56,10 +57,13 @@ Constraints: no swap, ever. Never remove Wi-Fi, SSH or audio.
 
 ## 4. Model measurements
 
-**Where it stands:** `work/load_models/` (RAM cost and load time of each model, one fresh process per model, results to a CSV) was rewritten on 21 Dec, its child scripts were merged into one (`load_child.py`) on 22 Dec, and it is not yet run on the Pi. It will be Change 4 (CH-0). The Pi venv is set up (Python 3.13.5, onnxruntime 1.32.0, NumPy 2.5.5). The CHiAKi v1.8.1 voicebank is on the PC, not yet on the Pi.
+**Where it stands:** Change 4 (CH-0) done 22 Dec: `work/load_models/` (RAM cost and load time of each model, one fresh process per model, results to a CSV) was run on the Pi with CHiAKi v1.8.1 as is. Each of the 8 models loads on its own; the largest, `acoustic.onnx`, peaked at 313.2 MB and took 11.8 s. All 8 together were killed at 351.8 MB (333 MB available before). The full table is in `logs/log.md`. This measured loading only, not running the models.
+
+Afterwards the script's kill check was fixed (it marked killed runs as completed). The Change 4 numbers aren't affected.
 
 **To do:**
-- Copy `work/load_models/` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.
+- ~~Copy `work/load_models/` and the voicebank (~515 MB) to the Pi. Check room with `df -h ~` first.~~ Done 22 Dec.
+- ~~Run `load_models.py` and log it as Change 4 (CH-0).~~ Done 22 Dec.
 - Properly learn what inter-op and intra-op threads are, and how they relate to cores, threads and ONNX Runtime's execution modes (`load_models` now uses parallel mode, one inter-op thread per core, 1 intra-op thread).
 
 ---
